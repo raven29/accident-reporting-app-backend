@@ -41,3 +41,8 @@ sudo systemctl enable --now myapp
 sudo systemctl status myapp
 journalctl -u myapp -f          # live logs
 curl http://127.0.0.1:8080/actuator/health   # or any endpoint you have
+
+
+# logs if fails
+sudo systemctl status myapp 
+journalctl -u myapp -n 50 --no-pager
