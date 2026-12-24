@@ -14,41 +14,49 @@ import java.time.LocalTime;
 public class Accident {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(length = 36)
+    private String id;
+
+    @Column(name = "record_number", unique = true, nullable = false, updatable = false)
+    private Long recordNumber;
 
     // 1. Person who had the accident
-    private String name;
+    private String accidentPersonRole;
+    private String firstName;
+    private String surname;
     private String address;
     private String postcode;
-    private String occupation;
+    private String contactNumber;
 
-    // 2. Person filling in the record
-    private String fillerName;
+    // 2. Person logging the accident
+    private String fillerFirstName;
+    private String fillerSurname;
     private String fillerAddress;
     private String fillerPostcode;
-    private String fillerOccupation;
+    private String fillerContactNumber;
 
     // 3. About the accident
     private LocalDate date;
     private LocalTime time;
     private String location;
+    private String visitPurpose;
     @Column(length = 4000)
     private String description;
     private String injury;
+    private String treatmentType;
+    private String actionTaken;
     private String signature;
     private LocalDate signDate;
 
-    // 4. Employee only
-    private Boolean consent = false;
-    private String employeeSignature;
-    private LocalDate employeeDate;
+    // 5. Person/Employee involved
+    private String personSignature;
+    private LocalDate personDate;
 
-    // 5. Employer only
+    // 6. Employer
     private String employerSignature;
     private LocalDate employerDate;
 
-    // Unused by form
-    private String actionTaken = "";
+    // Other
+    private Boolean consent = false;
     private String reportedBy = "";
 }
