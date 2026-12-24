@@ -52,9 +52,12 @@ public class AdditionalInformationController {
                         @RequestParam(value = "information", required = false) String information,
                         @RequestParam("signature") String signature,
                         @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-                        @RequestParam(value = "files", required = false) List<MultipartFile> files) {
+                        org.springframework.web.multipart.MultipartHttpServletRequest request) {
         requireAccident(accidentId);
-        List<MultipartFile> uploads = files == null ? List.of() : files;
+        List<MultipartFile> uploads = request.getMultiFileMap().values().stream()
+                .flatMap(List::stream)
+                .filter(f -> !f.isEmpty())
+                .toList();
         boolean hasInfo = information != null && !information.isBlank();
         if (!hasInfo && uploads.isEmpty()) {
             throw bad("information or at least one photo is required");

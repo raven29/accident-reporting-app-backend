@@ -28,9 +28,11 @@ public class AccidentPhotoController {
     }
 
     @GetMapping
-    public List<AccidentPhoto> list(@PathVariable String accidentId) {
+    public ResponseEntity<List<AccidentPhoto>> list(@PathVariable String accidentId) {
         requireAccident(accidentId);
-        return photos.findByAccidentIdAndEntryIdIsNull(accidentId);
+        return ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(photos.findByAccidentIdAndEntryIdIsNull(accidentId));
     }
 
     @GetMapping("/{photoId}")
@@ -46,8 +48,15 @@ public class AccidentPhotoController {
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
     public List<AccidentPhoto> upload(@PathVariable String accidentId,
-                                      @RequestParam("files") List<MultipartFile> files) {
+                                      org.springframework.web.multipart.MultipartHttpServletRequest request) {
         requireAccident(accidentId);
+        List<MultipartFile> files = request.getMultiFileMap().values().stream()
+                .flatMap(List::stream)
+                .filter(f -> !f.isEmpty())
+                .toList();
+        if (files.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No files provided");
+        }
         if (photos.countByAccidentIdAndEntryIdIsNull(accidentId) + files.size() > MAX_PHOTOS) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "At most " + MAX_PHOTOS + " photos are allowed");
@@ -72,6 +81,18 @@ public class AccidentPhotoController {
 
     static AccidentPhoto toPhoto(MultipartFile file, String accidentId, String entryId) {
         String type = file.getContentType();
+        if (type == null || type.equals("application/octet-stream")) {
+            String n = file.getOriginalFilename() == null ? "" : file.getOriginalFilename().toLowerCase();
+            int dot = n.lastIndexOf('.');
+            String ext = dot >= 0 ? n.substring(dot + 1) : "";
+            type = switch (ext) {
+                case "jpg", "jpeg" -> "image/jpeg";
+                case "tif", "tiff" -> "image/tiff";
+                case "png", "gif", "webp", "avif", "heic", "heif", "bmp" -> "image/" + ext;
+                case "dng" -> "image/x-adobe-dng";
+                default -> type;
+            };
+        }
         if (type == null || !type.startsWith("image/") || type.contains("svg")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only non-SVG images are allowed");
         }
