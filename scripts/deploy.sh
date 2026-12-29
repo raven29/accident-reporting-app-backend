@@ -9,6 +9,7 @@ java -version
 
 scp -i LightsailDefaultKey-eu-west-2.pem target/myapp-0.0.1-SNAPSHOT.jar <user>@<INSTANCE_PUBLIC_IP>:/tmp/app.jar
 
+# myapp = accident-book
 
 sudo useradd -r -s /usr/sbin/nologin springapp
 sudo mkdir -p /opt/myapp
@@ -42,6 +43,9 @@ sudo systemctl status myapp
 journalctl -u myapp -f          # live logs
 curl http://127.0.0.1:8080/actuator/health   # or any endpoint you have
 
+
+# Restart
+sudo systemctl restart myapp
 
 # logs if fails
 sudo systemctl status myapp 
